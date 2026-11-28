@@ -6,7 +6,7 @@ export function NotFoundPage() {
       <section className="panel">
         <h1 className="panel-title">Page not found</h1>
         <p className="muted">
-          <Link to="/">Go to all scans</Link>
+          <Link to="/scans">Go to all scans</Link>
         </p>
       </section>
     </main>

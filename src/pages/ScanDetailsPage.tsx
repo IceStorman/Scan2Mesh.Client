@@ -1,31 +1,26 @@
-import { useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { fetchScan, NotFoundError } from '../api/scansApi'
-import { MeshStatus } from '../api/types'
+import { MeshStatus, type ScanDetails } from '../api/types'
 import { MeshTable } from '../components/MeshTable'
-import { useResource } from '../hooks/useResource'
 import { formatDate } from '../utils/format'
 
 const POLL_INTERVAL_MS = 5000
 
-const loadScan = (id: string, signal: AbortSignal) => fetchScan(id, signal)
+const hasActiveJobs = (scan: ScanDetails | undefined) =>
+  scan?.meshes.some((m) => m.status === MeshStatus.Pending || m.status === MeshStatus.Processing) ?? false
 
 export function ScanDetailsPage() {
   const { id = '' } = useParams()
-  const { data: scan, error, loading, refreshing, refresh, reloadSilently } = useResource(loadScan, id)
-
-  const hasActiveJobs =
-    scan?.meshes.some((m) => m.status === MeshStatus.Pending || m.status === MeshStatus.Processing) ?? false
-
-  useEffect(() => {
-    if (!hasActiveJobs) return
-    const timer = setInterval(reloadSilently, POLL_INTERVAL_MS)
-    return () => clearInterval(timer)
-  }, [hasActiveJobs, reloadSilently])
+  const { data: scan, error, isPending, isFetching, refetch } = useQuery({
+    queryKey: ['scan', id],
+    queryFn: ({ signal }) => fetchScan(id, signal),
+    refetchInterval: (query) => (hasActiveJobs(query.state.data) ? POLL_INTERVAL_MS : false),
+  })
 
   return (
     <main className="page">
-      <Link to="/" className="back-link">← All scans</Link>
+      <Link to="/scans" className="back-link">← All scans</Link>
 
       {error instanceof NotFoundError ? (
         <section className="panel">
@@ -36,7 +31,7 @@ export function ScanDetailsPage() {
         <>
           {error && <p className="error" role="alert">{error.message}</p>}
 
-          {loading && <p className="muted">Loading scan…</p>}
+          {isPending && <p className="muted">Loading scan…</p>}
 
           {scan && (
             <>
@@ -46,8 +41,8 @@ export function ScanDetailsPage() {
                   <p className="muted subtitle">Uploaded {formatDate(scan.createdAt)}</p>
                 </div>
                 <div className="page-header-actions">
-                  <button type="button" onClick={refresh} disabled={refreshing}>
-                    {refreshing ? 'Refreshing…' : 'Refresh'}
+                  <button type="button" onClick={() => void refetch()} disabled={isFetching}>
+                    Refresh
                   </button>
                 </div>
               </header>

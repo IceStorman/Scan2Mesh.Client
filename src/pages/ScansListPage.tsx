@@ -1,53 +1,95 @@
-import { Link } from 'react-router'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { fetchScans } from '../api/scansApi'
-import { useResource } from '../hooks/useResource'
-import { formatDate } from '../utils/format'
+import type { ScanSortField } from '../api/types'
+import { Pagination } from '../components/Pagination'
+import { ScanRow } from '../components/ScanRow'
+import { SearchBox } from '../components/SearchBox'
+import { SortSelect } from '../components/SortSelect'
+import { useListParams, type SortOption } from '../hooks/useListParams'
+import styles from '../styles/pages/ScansListPage.module.css'
 
-const loadScans = (_: null, signal: AbortSignal) => fetchScans(signal)
+const SCAN_SORTS = {
+  newest: { label: 'Newest first', field: 'createdAt', order: 'desc' },
+  oldest: { label: 'Oldest first', field: 'createdAt', order: 'asc' },
+  name: { label: 'Name A–Z', field: 'name', order: 'asc' },
+} satisfies Record<string, SortOption<ScanSortField>>
 
 export function ScansListPage() {
-  const { data: scans, error, loading, refreshing, refresh } = useResource(loadScans, null)
+  const list = useListParams({ sorts: SCAN_SORTS, defaultSort: 'newest' })
+  const { page, pageSize, sort, search, setPage, setSearch } = list
+
+  const query = { page, pageSize, sort: sort.field, order: sort.order, search }
+
+  const { data: result, error, isPending, isFetching, isPlaceholderData, refetch } = useQuery({
+    queryKey: ['scans', query],
+    queryFn: ({ signal }) => fetchScans(query, signal),
+    placeholderData: keepPreviousData,
+  })
+
+  const handleSearch = (value: string) => {
+    if (value.trim() === search) void refetch()
+    else setSearch(value)
+  }
+
+  const total = result?.totalCount ?? 0
+  const pageCount = Math.max(1, Math.ceil(total / pageSize))
+
+  useEffect(() => {
+    if (result && !isPlaceholderData && page > pageCount) setPage(pageCount, true)
+  }, [result, isPlaceholderData, page, pageCount, setPage])
 
   return (
     <main className="page">
       <header className="page-header">
         <h1>Scans</h1>
-        <div className="page-header-actions">
-          <button type="button" onClick={refresh} disabled={loading || refreshing}>
-            {refreshing ? 'Refreshing…' : 'Refresh'}
-          </button>
-        </div>
+        <button type="button" className="primary" title="Upload dialog is coming next">
+          + Add scan
+        </button>
       </header>
+
+      <div className={styles.toolbar}>
+        <SearchBox
+          key={search}
+          value={search}
+          onSearch={handleSearch}
+          placeholder="Search by name"
+          label="Search scans"
+          busy={isFetching}
+        />
+        <div className={styles.toolbarActions}>
+          <span className="muted">{result ? `${total} ${total === 1 ? 'scan' : 'scans'}` : ' '}</span>
+          <SortSelect value={list.sortKey} options={list.sorts} onChange={list.setSort} label="Sort scans" />
+        </div>
+      </div>
 
       {error && <p className="error" role="alert">{error.message}</p>}
 
-      {loading && <p className="muted">Loading scans…</p>}
+      {isPending && <p className="muted">Loading scans…</p>}
 
-      {scans && scans.length === 0 && <p className="muted">No scans uploaded yet.</p>}
-
-      {scans && scans.length > 0 && (
-        <div className="panel table-wrap">
-          <table className="data-table scans-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th className="num">Meshes</th>
-                <th>Uploaded</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scans.map((scan) => (
-                <tr key={scan.id}>
-                  <td className="truncate">
-                    <Link to={`/scans/${scan.id}`}>{scan.name}</Link>
-                  </td>
-                  <td className="num">{scan.meshCount}</td>
-                  <td>{formatDate(scan.createdAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {result && total === 0 && (
+        <div className={`panel ${styles.emptyState}`}>
+          <p>{search ? `No scans match “${search}”.` : 'No scans uploaded yet.'}</p>
         </div>
+      )}
+
+      {result && result.items.length > 0 && (
+        <>
+          <ul className={styles.list} aria-busy={isFetching}>
+            {result.items.map((scan) => (
+              <ScanRow key={scan.id} scan={scan} />
+            ))}
+          </ul>
+
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            pageSizes={list.pageSizes}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={list.setPageSize}
+          />
+        </>
       )}
     </main>
   )

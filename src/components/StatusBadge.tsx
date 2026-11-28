@@ -1,4 +1,5 @@
 import { MeshStatus } from '../api/types'
+import styles from '../styles/components/StatusBadge.module.css'
 
 const labels: Record<MeshStatus, string> = {
   [MeshStatus.Pending]: 'Pending',
@@ -7,13 +8,14 @@ const labels: Record<MeshStatus, string> = {
   [MeshStatus.Failed]: 'Failed',
 }
 
-const classes: Record<MeshStatus, string> = {
-  [MeshStatus.Pending]: 'badge badge-pending',
-  [MeshStatus.Processing]: 'badge badge-processing',
-  [MeshStatus.Completed]: 'badge badge-completed',
-  [MeshStatus.Failed]: 'badge badge-failed',
+const variants: Record<MeshStatus, string> = {
+  [MeshStatus.Pending]: styles.pending,
+  [MeshStatus.Processing]: styles.processing,
+  [MeshStatus.Completed]: styles.completed,
+  [MeshStatus.Failed]: styles.failed,
 }
 
 export function StatusBadge({ status }: { status: MeshStatus }) {
-  return <span className={classes[status] ?? 'badge'}>{labels[status] ?? `Unknown (${status})`}</span>
+  const className = [styles.badge, variants[status]].filter(Boolean).join(' ')
+  return <span className={className}>{labels[status] ?? `Unknown (${status})`}</span>
 }

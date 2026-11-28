@@ -1,0 +1,12 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.range { min-width: 7rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+.size { margin-left: 0.5rem; }

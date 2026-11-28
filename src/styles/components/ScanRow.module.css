@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: 400;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.row:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+
+.name {
+  font-weight: 600;
+  font-size: 1.02rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron { color: var(--muted); font-size: 1.4rem; line-height: 1; }

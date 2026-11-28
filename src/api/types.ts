@@ -28,3 +28,22 @@ export interface ScanDetails {
   createdAt: string
   meshes: MeshRecord[]
 }
+
+export type SortDirection = 'asc' | 'desc'
+
+export interface PagedResult<T> {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+}
+
+export interface ListQuery<TField extends string> {
+  page: number
+  pageSize: number
+  sort: TField
+  order: SortDirection
+  search: string
+}
+
+export type ScanSortField = 'createdAt' | 'name'

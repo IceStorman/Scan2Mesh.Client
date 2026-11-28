@@ -1,0 +1,16 @@
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
+.field {
+  flex: 1;
+  display: flex;
+}
+
+.field input {
+  width: 100%;
+}

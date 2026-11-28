@@ -1,0 +1,12 @@
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pending    { background: var(--pending-bg);    color: var(--pending-fg); }
+.processing { background: var(--processing-bg); color: var(--processing-fg); }
+.completed  { background: var(--completed-bg);  color: var(--completed-fg); }
+.failed     { background: var(--failed-bg);     color: var(--failed-fg); }
