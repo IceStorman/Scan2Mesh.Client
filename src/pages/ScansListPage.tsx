@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { fetchScans } from '../api/scansApi'
 import type { ScanSortField } from '../api/types'
+import { AddScanDialog } from '../components/AddScanDialog'
 import { Pagination } from '../components/Pagination'
 import { ScanRow } from '../components/ScanRow'
 import { SearchBox } from '../components/SearchBox'
@@ -16,6 +17,7 @@ const SCAN_SORTS = {
 } satisfies Record<string, SortOption<ScanSortField>>
 
 export function ScansListPage() {
+  const [addOpen, setAddOpen] = useState(false)
   const list = useListParams({ sorts: SCAN_SORTS, defaultSort: 'newest' })
   const { page, pageSize, sort, search, setPage, setSearch } = list
 
@@ -43,7 +45,7 @@ export function ScansListPage() {
     <main className="page">
       <header className="page-header">
         <h1>Scans</h1>
-        <button type="button" className="primary" title="Upload dialog is coming next">
+        <button type="button" className="primary" onClick={() => setAddOpen(true)}>
           + Add scan
         </button>
       </header>
@@ -91,6 +93,8 @@ export function ScansListPage() {
           />
         </>
       )}
+
+      <AddScanDialog open={addOpen} onClose={() => setAddOpen(false)} />
     </main>
   )
 }

@@ -2,14 +2,35 @@ import type { ListQuery, PagedResult, ScanDetails, ScanSortField, ScanSummary } 
 
 export class NotFoundError extends Error {}
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal })
+interface ProblemDetails {
+  title?: string
+  detail?: string
+  errors?: Record<string, string[]>
+}
+
+async function readErrorMessage(response: Response): Promise<string> {
+  const fallback = `Request failed (HTTP ${response.status}).`
+  const text = await response.text().catch(() => '')
+  if (!text) return fallback
+
+  try {
+    const problem = JSON.parse(text) as ProblemDetails | string
+    if (typeof problem === 'string') return problem
+    if (problem.errors) return Object.values(problem.errors).flat().join(' ')
+    return problem.detail ?? problem.title ?? fallback
+  } catch {
+    return text
+  }
+}
+
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init)
 
   if (response.status === 404) {
     throw new NotFoundError('Not found.')
   }
   if (!response.ok) {
-    throw new Error(`Request failed (HTTP ${response.status}).`)
+    throw new Error(await readErrorMessage(response))
   }
 
   return (await response.json()) as T
@@ -27,12 +48,19 @@ export async function fetchScans(
   })
   if (query.search) params.set('search', query.search)
 
-  return getJson<PagedResult<ScanSummary>>(`/api/scans?${params}`, signal)
+  return requestJson<PagedResult<ScanSummary>>(`/api/scans?${params}`, { signal })
 }
 
 export async function fetchScan(id: string, signal?: AbortSignal): Promise<ScanDetails> {
+  return requestJson<ScanDetails>(`/api/scans/${encodeURIComponent(id)}`, { signal })
+}
 
-  return getJson<ScanDetails>(`/api/scans/${encodeURIComponent(id)}`, signal)
+export async function uploadScan(name: string, file: File, signal?: AbortSignal): Promise<string> {
+  const body = new FormData()
+  body.append('fileName', name)
+  body.append('inputFile', file)
+
+  return requestJson<string>('/api/scans/upload', { method: 'POST', body, signal })
 }
 
 export function meshFileUrl(meshId: string): string {
