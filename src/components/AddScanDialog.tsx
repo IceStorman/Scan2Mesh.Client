@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 
 import { useNavigate } from 'react-router'
 import { uploadScan } from '../api/scansApi'
 import { formatFileSize } from '../utils/format'
-import styles from '../styles/components/AddScanDialog.module.css'
+import styles from '../styles/components/DialogForm.module.css'
 import { Modal } from './Modal'
 
 const MAX_NAME_LENGTH = 255

@@ -78,6 +78,20 @@ export async function uploadScan(name: string, file: File, signal?: AbortSignal)
   return requestJson<string>('/api/scans/upload', { method: 'POST', body, signal })
 }
 
+export interface ProcessScanOptions {
+  name: string
+  isoLevel: number
+  quality: number
+}
+
+export async function processScan(scanId: string, options: ProcessScanOptions): Promise<string> {
+  return requestJson<string>(`/api/scans/${encodeURIComponent(scanId)}/process`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(options),
+  })
+}
+
 export async function deleteScan(id: string): Promise<string> {
   return requestJson<string>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
