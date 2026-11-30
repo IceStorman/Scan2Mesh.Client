@@ -2,16 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { deleteScan, fetchScan, NotFoundError } from '../api/scansApi'
-import { MeshStatus, type ScanDetails } from '../api/types'
 import { ActionMenu } from '../components/ActionMenu'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { MeshTable } from '../components/MeshTable'
+import { ScanMeshList } from '../components/ScanMeshList'
 import { formatDate } from '../utils/format'
-
-const POLL_INTERVAL_MS = 5000
-
-const hasActiveJobs = (scan: ScanDetails | undefined) =>
-  scan?.meshes.some((m) => m.status === MeshStatus.Pending || m.status === MeshStatus.Processing) ?? false
 
 export function ScanDetailsPage() {
   const { id = '' } = useParams()
@@ -22,7 +16,6 @@ export function ScanDetailsPage() {
   const { data: scan, error, isPending } = useQuery({
     queryKey: ['scan', id],
     queryFn: ({ signal }) => fetchScan(id, signal),
-    refetchInterval: (query) => (hasActiveJobs(query.state.data) ? POLL_INTERVAL_MS : false),
   })
 
   const leaveDeletedScan = async () => {
@@ -75,14 +68,7 @@ export function ScanDetailsPage() {
                 </div>
               </header>
 
-              <section className="panel">
-                <h2 className="panel-title">Mesh records ({scan.meshes.length})</h2>
-                {scan.meshes.length === 0 ? (
-                  <p className="muted empty">No meshes yet.</p>
-                ) : (
-                  <MeshTable meshes={scan.meshes} />
-                )}
-              </section>
+              <ScanMeshList scanId={scan.id} />
 
               <ConfirmDialog
                 open={confirmDeleteOpen}
@@ -96,8 +82,8 @@ export function ScanDetailsPage() {
               >
                 <p>
                   Delete <strong>{scan.name}</strong>
-                  {scan.meshes.length === 1 && ' and its mesh'}
-                  {scan.meshes.length > 1 && ` and its ${scan.meshes.length} meshes`}?
+                  {scan.meshCount === 1 && ' and its mesh'}
+                  {scan.meshCount > 1 && ` and its ${scan.meshCount} meshes`}?
                 </p>
                 <p className="muted">The uploaded archive and all generated .obj files will be removed. This can't be undone.</p>
               </ConfirmDialog>

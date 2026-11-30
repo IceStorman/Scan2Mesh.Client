@@ -1,4 +1,4 @@
-import type { ListQuery, PagedResult, ScanDetails, ScanSortField, ScanSummary } from './types'
+import type { ListQuery, MeshListQuery, MeshRecord, PagedResult, ScanSortField, ScanSummary } from './types'
 
 export class NotFoundError extends Error {}
 
@@ -36,10 +36,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T
 }
 
-export async function fetchScans(
-  query: ListQuery<ScanSortField>,
-  signal?: AbortSignal,
-): Promise<PagedResult<ScanSummary>> {
+function toListParams<TField extends string>(query: ListQuery<TField>) {
   const params = new URLSearchParams({
     page: String(query.page),
     pageSize: String(query.pageSize),
@@ -47,12 +44,30 @@ export async function fetchScans(
     order: query.order,
   })
   if (query.search) params.set('search', query.search)
+  return params
+}
 
+export async function fetchScans(
+  query: ListQuery<ScanSortField>,
+  signal?: AbortSignal,
+): Promise<PagedResult<ScanSummary>> {
+  const params = toListParams(query)
   return requestJson<PagedResult<ScanSummary>>(`/api/scans?${params}`, { signal })
 }
 
-export async function fetchScan(id: string, signal?: AbortSignal): Promise<ScanDetails> {
-  return requestJson<ScanDetails>(`/api/scans/${encodeURIComponent(id)}`, { signal })
+export async function fetchScan(id: string, signal?: AbortSignal): Promise<ScanSummary> {
+  return requestJson<ScanSummary>(`/api/scans/${encodeURIComponent(id)}`, { signal })
+}
+
+export async function fetchMeshes(
+  scanId: string,
+  query: MeshListQuery,
+  signal?: AbortSignal,
+): Promise<PagedResult<MeshRecord>> {
+  const params = toListParams(query)
+  if (query.status) params.set('status', query.status)
+
+  return requestJson<PagedResult<MeshRecord>>(`/api/scans/${encodeURIComponent(scanId)}/meshes?${params}`, { signal })
 }
 
 export async function uploadScan(name: string, file: File, signal?: AbortSignal): Promise<string> {

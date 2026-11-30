@@ -18,13 +18,18 @@
 .table th { color: var(--muted); font-weight: 500; border-top: none; }
 .table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 
-/* Column widths: ID, Status, Iso level, Quality, Created, Actions */
-.table th:nth-child(1) { width: 13%; }
-.table th:nth-child(2) { width: 17%; }
-.table th:nth-child(3) { width: 12%; }
-.table th:nth-child(4) { width: 12%; }
-.table th:nth-child(5) { width: 26%; }
-.table th:nth-child(6) { width: 20%; }
+.table th:nth-child(1) { width: 28%; }
+.table th:nth-child(2) { width: 15%; }
+.table th:nth-child(3) { width: 10%; }
+.table th:nth-child(4) { width: 10%; }
+.table th:nth-child(5) { width: 21%; }
+.table th:nth-child(6) { width: 16%; }
+
+.table .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
 
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table .actions { text-align: right; }

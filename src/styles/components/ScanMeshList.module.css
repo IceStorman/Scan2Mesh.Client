@@ -1,0 +1,13 @@
+.title {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.emptyState {
+  text-align: center;
+  color: var(--muted);
+}
+
+.emptyState p {
+  margin: 0.5rem 0;
+}

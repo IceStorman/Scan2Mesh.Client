@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { fetchScans } from '../api/scansApi'
 import type { ScanSortField } from '../api/types'
 import { AddScanDialog } from '../components/AddScanDialog'
+import { ListToolbar } from '../components/ListToolbar'
 import { Pagination } from '../components/Pagination'
 import { ScanRow } from '../components/ScanRow'
 import { SearchBox } from '../components/SearchBox'
@@ -50,7 +51,14 @@ export function ScansListPage() {
         </button>
       </header>
 
-      <div className={styles.toolbar}>
+      <ListToolbar
+        actions={
+          <>
+            <span className="muted">{result ? `${total} ${total === 1 ? 'scan' : 'scans'}` : ' '}</span>
+            <SortSelect value={list.sortKey} options={list.sorts} onChange={list.setSort} label="Sort scans" />
+          </>
+        }
+      >
         <SearchBox
           key={search}
           value={search}
@@ -59,11 +67,7 @@ export function ScansListPage() {
           label="Search scans"
           busy={isFetching}
         />
-        <div className={styles.toolbarActions}>
-          <span className="muted">{result ? `${total} ${total === 1 ? 'scan' : 'scans'}` : ' '}</span>
-          <SortSelect value={list.sortKey} options={list.sorts} onChange={list.setSort} label="Sort scans" />
-        </div>
-      </div>
+      </ListToolbar>
 
       {error && <p className="error" role="alert">{error.message}</p>}
 

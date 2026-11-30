@@ -10,7 +10,7 @@ export function MeshTable({ meshes }: { meshes: MeshRecord[] }) {
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>ID</th>
+            <th>Name</th>
             <th>Status</th>
             <th className={styles.num}>Iso level</th>
             <th className={styles.num}>Quality</th>
@@ -21,7 +21,7 @@ export function MeshTable({ meshes }: { meshes: MeshRecord[] }) {
         <tbody>
           {meshes.map((mesh) => (
             <tr key={mesh.id}>
-              <td className="mono" title={mesh.id}>{mesh.id.slice(0, 8)}</td>
+              <td className={styles.name} title={mesh.name}>{mesh.name}</td>
               <td><StatusBadge status={mesh.status} /></td>
               <td className={styles.num}>{mesh.isoLevel}</td>
               <td className={styles.num}>{Math.round(mesh.quality * 100)}%</td>
