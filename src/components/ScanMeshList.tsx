@@ -63,9 +63,19 @@ export function ScanMeshList({ scanId }: { scanId: string }) {
       <h2 id="mesh-list-title" className={styles.title}>Meshes</h2>
 
       <ListToolbar
-        actions={
+        search={
+          <SearchBox
+            key={search}
+            value={search}
+            onSearch={handleSearch}
+            placeholder="Search by name"
+            label="Search meshes"
+            busy={isFetching}
+          />
+        }
+        summary={result && `${total} ${total === 1 ? 'mesh' : 'meshes'}`}
+        controls={
           <>
-            <span className="muted">{result ? `${total} ${total === 1 ? 'mesh' : 'meshes'}` : ' '}</span>
             <FilterSelect
               value={filters.status}
               options={STATUS_OPTIONS}
@@ -76,16 +86,7 @@ export function ScanMeshList({ scanId }: { scanId: string }) {
             <SortSelect value={list.sortKey} options={list.sorts} onChange={list.setSort} label="Sort meshes" />
           </>
         }
-      >
-        <SearchBox
-          key={search}
-          value={search}
-          onSearch={handleSearch}
-          placeholder="Search by name"
-          label="Search meshes"
-          busy={isFetching}
-        />
-      </ListToolbar>
+      />
 
       {error && <p className="error" role="alert">{error.message}</p>}
 

@@ -52,22 +52,19 @@ export function ScansListPage() {
       </header>
 
       <ListToolbar
-        actions={
-          <>
-            <span className="muted">{result ? `${total} ${total === 1 ? 'scan' : 'scans'}` : ' '}</span>
-            <SortSelect value={list.sortKey} options={list.sorts} onChange={list.setSort} label="Sort scans" />
-          </>
+        search={
+          <SearchBox
+            key={search}
+            value={search}
+            onSearch={handleSearch}
+            placeholder="Search by name"
+            label="Search scans"
+            busy={isFetching}
+          />
         }
-      >
-        <SearchBox
-          key={search}
-          value={search}
-          onSearch={handleSearch}
-          placeholder="Search by name"
-          label="Search scans"
-          busy={isFetching}
-        />
-      </ListToolbar>
+        summary={result && `${total} ${total === 1 ? 'scan' : 'scans'}`}
+        controls={<SortSelect value={list.sortKey} options={list.sorts} onChange={list.setSort} label="Sort scans" />}
+      />
 
       {error && <p className="error" role="alert">{error.message}</p>}
 
