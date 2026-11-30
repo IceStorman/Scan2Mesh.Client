@@ -63,6 +63,10 @@ export async function uploadScan(name: string, file: File, signal?: AbortSignal)
   return requestJson<string>('/api/scans/upload', { method: 'POST', body, signal })
 }
 
+export async function deleteScan(id: string): Promise<string> {
+  return requestJson<string>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
 export function meshFileUrl(meshId: string): string {
   return `/api/meshes/${encodeURIComponent(meshId)}/file`
 }

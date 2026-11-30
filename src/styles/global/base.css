@@ -41,6 +41,14 @@ button.primary {
 }
 button.primary:hover:not(:disabled) { filter: brightness(1.08); }
 
+button.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--surface);
+  font-weight: 600;
+}
+button.danger:hover:not(:disabled) { filter: brightness(1.08); }
+
 button.icon-button {
   min-width: 2.2rem;
   padding: 0.35rem 0.6rem;
