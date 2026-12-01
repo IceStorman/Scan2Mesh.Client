@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { deleteScan, fetchScan, NotFoundError } from '../api/scansApi'
 import { ActionMenu } from '../components/ActionMenu'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { EditScanDialog } from '../components/EditScanDialog'
 import { GenerateMeshDialog } from '../components/GenerateMeshDialog'
 import { ScanMeshList } from '../components/ScanMeshList'
 import { formatDate } from '../utils/format'
@@ -14,6 +15,7 @@ export function ScanDetailsPage() {
   const navigate = useNavigate()
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [generateOpen, setGenerateOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
 
   const { data: scan, error, isPending } = useQuery({
     queryKey: ['scan', id],
@@ -68,7 +70,10 @@ export function ScanDetailsPage() {
                   </button>
                   <ActionMenu
                     label="Scan actions"
-                    items={[{ label: 'Delete scan', danger: true, onSelect: openDeleteConfirm }]}
+                    items={[
+                      { label: 'Edit scan', onSelect: () => setEditOpen(true) },
+                      { label: 'Delete scan', danger: true, onSelect: openDeleteConfirm },
+                    ]}
                   />
                 </div>
               </header>
@@ -76,6 +81,8 @@ export function ScanDetailsPage() {
               <ScanMeshList scanId={scan.id} />
 
               <GenerateMeshDialog open={generateOpen} scanId={scan.id} onClose={() => setGenerateOpen(false)} />
+
+              <EditScanDialog open={editOpen} scan={scan} onClose={() => setEditOpen(false)} />
 
               <ConfirmDialog
                 open={confirmDeleteOpen}

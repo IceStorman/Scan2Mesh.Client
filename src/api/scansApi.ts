@@ -92,6 +92,14 @@ export async function processScan(scanId: string, options: ProcessScanOptions): 
   })
 }
 
+export async function updateScan(id: string, name: string): Promise<ScanSummary> {
+  return requestJson<ScanSummary>(`/api/scans/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+}
+
 export async function deleteScan(id: string): Promise<string> {
   return requestJson<string>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
