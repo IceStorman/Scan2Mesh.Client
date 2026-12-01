@@ -104,6 +104,10 @@ export async function deleteScan(id: string): Promise<string> {
   return requestJson<string>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
+export async function cancelMesh(id: string): Promise<string> {
+  return requestJson<string>(`/api/meshes/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+}
+
 export async function deleteMesh(id: string): Promise<string> {
   return requestJson<string>(`/api/meshes/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

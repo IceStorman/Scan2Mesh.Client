@@ -6,6 +6,8 @@ const labels: Record<MeshStatus, string> = {
   [MeshStatus.Processing]: 'Processing',
   [MeshStatus.Completed]: 'Completed',
   [MeshStatus.Failed]: 'Failed',
+  [MeshStatus.Cancelled]: 'Cancelled',
+  [MeshStatus.Cancelling]: 'Cancelling…',
 }
 
 const variants: Record<MeshStatus, string> = {
@@ -13,6 +15,8 @@ const variants: Record<MeshStatus, string> = {
   [MeshStatus.Processing]: styles.processing,
   [MeshStatus.Completed]: styles.completed,
   [MeshStatus.Failed]: styles.failed,
+  [MeshStatus.Cancelled]: styles.cancelled,
+  [MeshStatus.Cancelling]: styles.cancelled,
 }
 
 export function StatusBadge({ status }: { status: MeshStatus }) {

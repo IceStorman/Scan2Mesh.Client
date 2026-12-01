@@ -1,8 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { deleteMesh, fetchMeshes, NotFoundError } from '../api/scansApi'
+import { cancelMesh, deleteMesh, fetchMeshes, NotFoundError } from '../api/scansApi'
 import { MeshStatus, type MeshRecord, type MeshSortField, type MeshStatusName } from '../api/types'
 import { useListParams, type SortOption } from '../hooks/useListParams'
+import { isInProgress } from '../utils/meshStatus'
 import styles from '../styles/components/ScanMeshList.module.css'
 import { ConfirmDialog } from './ConfirmDialog'
 import { FilterSelect } from './FilterSelect'
@@ -26,12 +27,13 @@ const STATUS_OPTIONS = [
   { value: 'processing', label: 'Processing' },
   { value: 'completed', label: 'Completed' },
   { value: 'failed', label: 'Failed' },
+  { value: 'cancelling', label: 'Cancelling' },
+  { value: 'cancelled', label: 'Cancelled' },
 ] as const satisfies readonly { value: MeshStatusName; label: string }[]
 
 const MESH_FILTERS = { status: STATUS_OPTIONS.map((option) => option.value) }
 
-const hasActiveJobs = (meshes: MeshRecord[] | undefined) =>
-  meshes?.some((m) => m.status === MeshStatus.Pending || m.status === MeshStatus.Processing) ?? false
+const hasActiveJobs = (meshes: MeshRecord[] | undefined) => meshes?.some(isInProgress) ?? false
 
 function describeMeshDeletion(mesh: MeshRecord) {
   switch (mesh.status) {
@@ -44,12 +46,20 @@ function describeMeshDeletion(mesh: MeshRecord) {
   }
 }
 
+function describeMeshCancellation(mesh: MeshRecord) {
+  return mesh.status === MeshStatus.Processing
+    ? 'Generation stops at the next checkpoint. During simplification this can take a while. The mesh will be marked as cancelled.'
+    : "Generation hasn't started yet. The mesh will be marked as cancelled."
+}
+
 export function ScanMeshList({ scanId }: { scanId: string }) {
   const list = useListParams({ sorts: MESH_SORTS, defaultSort: 'newest', filters: MESH_FILTERS })
   const { page, pageSize, sort, search, filters, setPage, setSearch, setFilter } = list
   const queryClient = useQueryClient()
   const [meshToDelete, setMeshToDelete] = useState<MeshRecord | null>(null)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [meshToCancel, setMeshToCancel] = useState<MeshRecord | null>(null)
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
 
   const query = { page, pageSize, sort: sort.field, order: sort.order, search, status: filters.status }
 
@@ -87,6 +97,27 @@ export function ScanMeshList({ scanId }: { scanId: string }) {
     removeMesh.reset()
     setMeshToDelete(mesh)
     setConfirmDeleteOpen(true)
+  }
+
+  const closeCancelConfirm = () => setConfirmCancelOpen(false)
+
+  const finishMeshCancellation = async () => {
+    closeCancelConfirm()
+    await queryClient.invalidateQueries({ queryKey: ['scan', scanId] })
+  }
+
+  const stopGeneration = useMutation({
+    mutationFn: (meshId: string) => cancelMesh(meshId),
+    onSuccess: finishMeshCancellation,
+    onError: (e) => {
+      if (e instanceof NotFoundError) void finishMeshCancellation()
+    },
+  })
+
+  const openCancelConfirm = (mesh: MeshRecord) => {
+    stopGeneration.reset()
+    setMeshToCancel(mesh)
+    setConfirmCancelOpen(true)
   }
 
   const handleSearch = (value: string) => {
@@ -137,7 +168,7 @@ export function ScanMeshList({ scanId }: { scanId: string }) {
       {result && result.items.length > 0 && (
         <>
           <div className="panel" aria-busy={isFetching}>
-            <MeshTable meshes={result.items} onDelete={openDeleteConfirm} />
+            <MeshTable meshes={result.items} onCancel={openCancelConfirm} onDelete={openDeleteConfirm} />
           </div>
 
           <Pagination
@@ -165,6 +196,23 @@ export function ScanMeshList({ scanId }: { scanId: string }) {
           Delete <strong>{meshToDelete?.name}</strong>?
         </p>
         {meshToDelete && <p className="muted">{describeMeshDeletion(meshToDelete)}</p>}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirmCancelOpen}
+        title="Cancel generation"
+        confirmLabel="Cancel generation"
+        busyLabel="Cancelling…"
+        dismissLabel="Keep generating"
+        busy={stopGeneration.isPending}
+        error={stopGeneration.error && !(stopGeneration.error instanceof NotFoundError) ? stopGeneration.error.message : null}
+        onConfirm={() => meshToCancel && stopGeneration.mutate(meshToCancel.id)}
+        onClose={closeCancelConfirm}
+      >
+        <p>
+          Cancel generation of <strong>{meshToCancel?.name}</strong>?
+        </p>
+        {meshToCancel && <p className="muted">{describeMeshCancellation(meshToCancel)}</p>}
       </ConfirmDialog>
     </section>
   )

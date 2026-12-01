@@ -1,16 +1,18 @@
 import { meshFileUrl } from '../api/scansApi'
 import { MeshStatus, type MeshRecord } from '../api/types'
 import { formatDate } from '../utils/format'
+import { canCancel, canDelete } from '../utils/meshStatus'
 import styles from '../styles/components/MeshTable.module.css'
 import { ActionMenu } from './ActionMenu'
 import { StatusBadge } from './StatusBadge'
 
 interface MeshTableProps {
   meshes: MeshRecord[]
+  onCancel: (mesh: MeshRecord) => void
   onDelete: (mesh: MeshRecord) => void
 }
 
-export function MeshTable({ meshes, onDelete }: MeshTableProps) {
+export function MeshTable({ meshes, onCancel, onDelete }: MeshTableProps) {
   return (
     <div className={styles.wrap}>
       <table className={styles.table}>
@@ -40,10 +42,11 @@ export function MeshTable({ meshes, onDelete }: MeshTableProps) {
                   <ActionMenu
                     label={`Actions for ${mesh.name}`}
                     items={[
+                      ...(canCancel(mesh) ? [{ label: 'Cancel generation', onSelect: () => onCancel(mesh) }] : []),
                       {
                         label: 'Delete mesh',
                         danger: true,
-                        disabled: mesh.status === MeshStatus.Processing,
+                        disabled: !canDelete(mesh),
                         onSelect: () => onDelete(mesh),
                       },
                     ]}

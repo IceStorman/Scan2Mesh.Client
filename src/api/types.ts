@@ -3,6 +3,8 @@ export const MeshStatus = {
   Processing: 2,
   Completed: 3,
   Failed: 4,
+  Cancelled: 5,
+  Cancelling: 6,
 } as const
 
 export type MeshStatus = (typeof MeshStatus)[keyof typeof MeshStatus]
@@ -44,7 +46,7 @@ export type ScanSortField = 'createdAt' | 'name'
 
 export type MeshSortField = 'createdAt' | 'name' | 'status'
 
-export type MeshStatusName = 'pending' | 'processing' | 'completed' | 'failed'
+export type MeshStatusName = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'cancelling'
 
 export interface MeshListQuery extends ListQuery<MeshSortField> {
   status: MeshStatusName | null

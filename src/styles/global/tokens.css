@@ -11,6 +11,7 @@
   --processing-bg: #e8f0fd; --processing-fg: #1f5bc4;
   --completed-bg: #e6f5ec;  --completed-fg: #1d7a45;
   --failed-bg: #fdecea;     --failed-fg: #b3261e;
+  --cancelled-bg: #fff3e0;  --cancelled-fg: #9a5a00;
 
   --radius: 10px;
   --radius-sm: 6px;
@@ -31,5 +32,6 @@
     --processing-bg: #1c2b45; --processing-fg: #9cc0ff;
     --completed-bg: #173326;  --completed-fg: #7fd6a2;
     --failed-bg: #3a1c1a;     --failed-fg: #ff9e95;
+    --cancelled-bg: #3a2a12;  --cancelled-fg: #ffc46b;
   }
 }

@@ -8,6 +8,7 @@ interface ConfirmDialogProps {
   children: ReactNode
   confirmLabel: string
   busyLabel?: string
+  dismissLabel?: string
   onConfirm: () => void
   onClose: () => void
   busy?: boolean
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   children,
   confirmLabel,
   busyLabel = confirmLabel,
+  dismissLabel = 'Cancel',
   onConfirm,
   onClose,
   busy = false,
@@ -33,7 +35,7 @@ export function ConfirmDialog({
 
       <div className={styles.actions}>
         <button type="button" onClick={onClose} disabled={busy}>
-          Cancel
+          {dismissLabel}
         </button>
         <button type="button" className="danger" onClick={onConfirm} disabled={busy}>
           {busy ? busyLabel : confirmLabel}
