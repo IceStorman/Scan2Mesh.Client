@@ -32,4 +32,9 @@
 }
 
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.table .actions { text-align: right; }
+.table .actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

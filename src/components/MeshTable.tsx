@@ -2,9 +2,15 @@ import { meshFileUrl } from '../api/scansApi'
 import { MeshStatus, type MeshRecord } from '../api/types'
 import { formatDate } from '../utils/format'
 import styles from '../styles/components/MeshTable.module.css'
+import { ActionMenu } from './ActionMenu'
 import { StatusBadge } from './StatusBadge'
 
-export function MeshTable({ meshes }: { meshes: MeshRecord[] }) {
+interface MeshTableProps {
+  meshes: MeshRecord[]
+  onDelete: (mesh: MeshRecord) => void
+}
+
+export function MeshTable({ meshes, onDelete }: MeshTableProps) {
   return (
     <div className={styles.wrap}>
       <table className={styles.table}>
@@ -26,10 +32,23 @@ export function MeshTable({ meshes }: { meshes: MeshRecord[] }) {
               <td className={styles.num}>{mesh.isoLevel}</td>
               <td className={styles.num}>{Math.round(mesh.quality * 100)}%</td>
               <td>{formatDate(mesh.createdAt)}</td>
-              <td className={styles.actions}>
-                {mesh.status === MeshStatus.Completed && (
-                  <a href={meshFileUrl(mesh.id)} download>Download .obj</a>
-                )}
+              <td>
+                <div className={styles.actions}>
+                  {mesh.status === MeshStatus.Completed && (
+                    <a href={meshFileUrl(mesh.id)} download>Download .obj</a>
+                  )}
+                  <ActionMenu
+                    label={`Actions for ${mesh.name}`}
+                    items={[
+                      {
+                        label: 'Delete mesh',
+                        danger: true,
+                        disabled: mesh.status === MeshStatus.Processing,
+                        onSelect: () => onDelete(mesh),
+                      },
+                    ]}
+                  />
+                </div>
               </td>
             </tr>
           ))}

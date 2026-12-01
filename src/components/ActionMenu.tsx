@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import styles from '../styles/components/ActionMenu.module.css'
+
+const MENU_GAP_PX = 6
 
 export interface ActionMenuItem {
   label: string
@@ -19,6 +21,21 @@ export function ActionMenu({ items, label = 'More actions' }: ActionMenuProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
+  const [menuPosition, setMenuPosition] = useState<CSSProperties>()
+
+  useLayoutEffect(() => {
+    if (!open || !triggerRef.current || !menuRef.current) return
+
+    const trigger = triggerRef.current.getBoundingClientRect()
+    const menuHeight = menuRef.current.offsetHeight
+    const fitsBelow = trigger.bottom + MENU_GAP_PX + menuHeight <= window.innerHeight
+    const fitsAbove = trigger.top - MENU_GAP_PX - menuHeight >= 0
+
+    setMenuPosition({
+      top: fitsBelow || !fitsAbove ? trigger.bottom + MENU_GAP_PX : trigger.top - MENU_GAP_PX - menuHeight,
+      right: document.documentElement.clientWidth - trigger.right,
+    })
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -28,8 +45,16 @@ export function ActionMenu({ items, label = 'More actions' }: ActionMenuProps) {
     const handlePointerDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
+    const handleViewportChange = () => setOpen(false)
+
     document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('scroll', handleViewportChange, true)
+    window.addEventListener('resize', handleViewportChange)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('scroll', handleViewportChange, true)
+      window.removeEventListener('resize', handleViewportChange)
+    }
   }, [open])
 
   const close = () => {
@@ -74,7 +99,7 @@ export function ActionMenu({ items, label = 'More actions' }: ActionMenuProps) {
       </button>
 
       {open && (
-        <div ref={menuRef} id={menuId} role="menu" className={styles.menu} onKeyDown={handleMenuKeyDown}>
+        <div ref={menuRef} id={menuId} role="menu" className={styles.menu} style={menuPosition} onKeyDown={handleMenuKeyDown}>
           {items.map((item) => (
             <button
               key={item.label}

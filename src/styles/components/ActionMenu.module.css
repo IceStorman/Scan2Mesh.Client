@@ -3,9 +3,7 @@
 }
 
 .menu {
-  position: absolute;
-  top: calc(100% + 0.35rem);
-  right: 0;
+  position: fixed;
   z-index: 10;
   min-width: 10rem;
   display: flex;

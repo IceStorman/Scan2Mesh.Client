@@ -96,6 +96,10 @@ export async function deleteScan(id: string): Promise<string> {
   return requestJson<string>(`/api/scans/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
+export async function deleteMesh(id: string): Promise<string> {
+  return requestJson<string>(`/api/meshes/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
 export function meshFileUrl(meshId: string): string {
   return `/api/meshes/${encodeURIComponent(meshId)}/file`
 }
